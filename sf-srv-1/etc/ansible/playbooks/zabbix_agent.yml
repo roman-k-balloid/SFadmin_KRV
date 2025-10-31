@@ -1,0 +1,83 @@
+---
+- hosts: servers
+  become: yes
+  tasks:
+
+  - name: Zabbix copy repodeb
+    when:
+      ansible_os_family == "Debian"
+    copy:
+      src: /home/sf/distribution_kits/zabbix_agent/ansible_os_family_Debian/zabbix-release_latest_7.0+ubuntu24.04_all.deb
+      dest: /home/sf/distribution_kits/
+      force: yes
+  - name: Zabbix repodeb install on Ubuntu
+    when:
+      ansible_os_family == "Debian"
+    apt:
+      deb: "{{ item }}"
+    with_items:
+      - /home/sf/distribution_kits/zabbix_agent/ansible_os_family_Debian/zabbix-release_latest_7.0+ubuntu24.04_all.deb
+  - name: apt update
+    when:
+      ansible_os_family == "Debian"
+    apt:
+      update_cache: yes
+#      upgrade: yes
+  - name: Zabbix Agent install on Ubuntu
+    when:
+      ansible_os_family == "Debian"
+    apt:
+      name=zabbix-agent
+      state=latest
+    notify:
+      Zabbix Agent systemd
+
+  - name: Zabbix copy reporpm
+    when:
+      ansible_os_family == "RedHat"
+    copy:
+      src: /home/sf/distribution_kits/zabbix_agent/ansible_os_family_RedHat/zabbix-release-latest-7.0.el9.noarch.rpm
+      dest: /home/sf/distribution_kits/
+      force: yes
+  - name: Zabbix reporpm install on CentOS
+    when:
+      ansible_os_family == "RedHat"
+    ansible.builtin.dnf:
+      disable_gpg_check: true
+      name: /home/sf/distribution_kits/zabbix_agent/ansible_os_family_RedHat/zabbix-release-latest-7.0.el9.noarch.rpm
+      state: present
+  - name: Copy config epel.repo
+    when:
+      ansible_os_family == "RedHat"
+    template:
+      src: /etc/ansible/templates/zabbix_agent/ansible_os_family_RedHat/etc/yum.repos.d/epel.repo.j2
+      dest: /etc/yum.repos.d/epel.repo
+      mode: 0644
+  - name: dnf update
+    when:
+      ansible_os_family == "RedHat"
+    ansible.builtin.dnf:
+      update_cache: yes
+  - name: Zabbix Agent install on CentOS
+    when:
+      ansible_os_family == "RedHat"
+    dnf:
+      name: zabbix-agent
+      enablerepo: zabbix
+      state: latest
+    notify:
+      Zabbix Agent systemd
+
+  - name: Copy config zabbix_agentd.conf
+    template:
+      src: /etc/ansible/templates/zabbix_agent/all/etc/zabbix/zabbix_agentd.conf.j2
+      dest: /etc/zabbix/zabbix_agentd.conf
+      mode: 0644
+#      remote_src: yes
+
+  handlers:
+  - name: Zabbix Agent systemd
+    systemd:
+      name: zabbix-agent.service
+      enabled: yes
+      state: started

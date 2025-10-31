@@ -1,0 +1,7 @@
+---
+- hosts: servers
+  become: yes
+  tasks:
+  - name: show family
+    debug:
+      var: ansible_os_family
