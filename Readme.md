@@ -5,7 +5,7 @@
 - установки и настройки стандартного  мониторинга Linux-серверов через Zabbix Agent 2.
 
 ## Ansible не использовал для:
-- Grafana ,,,_дописать
+- Grafana;
 - filebeat;
 - OpenVPN клиентов;
 - nginx;
